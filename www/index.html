@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ehab Music Speed 1</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e2e;
+            --text-color: #ffffff;
+            --accent-green: #22c55e;
+            --accent-yellow: #facc15;
+            --accent-blue: #38bdf8;
+            --accent-red: #ef4444;
+            --accent-orange: #fb923c;
+            --input-bg: #ffffff;
+            --input-text: #000000;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 { margin-bottom: 20px; font-size: 1.5rem; }
+
+        .file-input-container { margin-bottom: 20px; }
+        #fileInput { display: none; }
+        .btn-file {
+            background-color: var(--accent-blue);
+            color: black;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-block;
+        }
+        #fileName { margin-top: 10px; font-size: 0.9rem; color: #aaa; min-height: 1.2em; }
+
+        .progress-container {
+            position: relative;
+            width: 100%;
+            height: 40px;
+            margin: 20px 0;
+            background: #333;
+            border-radius: 5px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        #progressBar {
+            position: absolute;
+            height: 100%;
+            background: var(--accent-green);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        .marker {
+            position: absolute;
+            width: 4px;
+            height: 100%;
+            top: 0;
+            z-index: 2;
+        }
+        #markerA { background: var(--accent-yellow); display: none; }
+        #markerB { background: var(--accent-blue); display: none; }
+
+        .time-display { margin-bottom: 10px; font-weight: bold; font-variant-numeric: tabular-nums; }
+
+        .controls-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        button:active { opacity: 0.7; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-play { background-color: var(--accent-green); color: black; }
+        .btn-start { background-color: #555; color: white; }
+        .btn-a { background-color: var(--accent-yellow); color: black; }
+        .btn-b { background-color: var(--accent-blue); color: black; }
+        .btn-clear { background-color: var(--accent-red); color: white; grid-column: span 2; }
+        .btn-reset-speed { background-color: var(--accent-orange); color: black; }
+
+        .speed-control {
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .speed-display { font-size: 1.2rem; font-weight: bold; }
+        input[type="range"] { width: 100%; cursor: pointer; }
+
+        .loop-settings {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        .loop-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        #repeatCount {
+            width: 60px;
+            padding: 5px;
+            border-radius: 5px;
+            border: none;
+            background: var(--input-bg);
+            color: var(--input-text);
+            font-weight: bold;
+            text-align: center;
+        }
+        .loop-counter { font-weight: bold; color: var(--accent-blue); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ehab Music Speed 1</h1>
+
+        <div class="file-input-container">
+            <label for="fileInput" class="btn-file">اختر ملف صوتي</label>
+            <input type="file" id="fileInput" accept="audio/*">
+            <div id="fileName">لا يوجد ملف مختار</div>
+        </div>
+
+        <div class="time-display" id="timeDisplay">00:00 / 00:00</div>
+
+        <div class="progress-container" id="progressContainer">
+            <div id="progressBar"></div>
+            <div id="markerA" class="marker"></div>
+            <div id="markerB" class="marker"></div>
+        </div>
+
+        <div class="controls-row">
+            <button class="btn-play" id="btnPlay">تشغيل</button>
+            <button class="btn-start" id="btnStart">البداية (00:00)</button>
+            <button class="btn-a" id="btnA">تحديد A</button>
+            <button class="btn-b" id="btnB">تحديد B</button>
+            <button class="btn-clear" id="btnClear">مسح A-B</button>
+        </div>
+
+        <div class="speed-control">
+            <div class="speed-display" id="speedValue">السرعة: 1.00x</div>
+            <input type="range" id="speedRange" min="0.25" max="2.5" step="0.05" value="1.0">
+            <button class="btn-reset-speed" id="btnResetSpeed">إعادة السرعة 1.0x</button>
+        </div>
+
+        <div class="loop-settings">
+            <div class="loop-row">
+                <label for="repeatCount">عدد مرات التكرار (0 = مستمر):</label>
+                <input type="number" id="repeatCount" value="0" min="0">
+            </div>
+            <div class="loop-counter" id="loopStatus">التكرار الحالي: -</div>
+        </div>
+    </div>
+
+    <audio id="audioElement"></audio>
+
+    <script>
+        const audio = document.getElementById('audioElement');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('progressContainer');
+        const markerA = document.getElementById('markerA');
+        const markerB = document.getElementById('markerB');
+        const btnPlay = document.getElementById('btnPlay');
+        const btnStart = document.getElementById('btnStart');
+        const btnA = document.getElementById('btnA');
+        const btnB = document.getElementById('btnB');
+        const btnClear = document.getElementById('btnClear');
+        const speedRange = document.getElementById('speedRange');
+        const speedValue = document.getElementById('speedValue');
+        const btnResetSpeed = document.getElementById('btnResetSpeed');
+        const repeatCountInput = document.getElementById('repeatCount');
+        const loopStatus = document.getElementById('loopStatus');
+
+        let pointA = null;
+        let pointB = null;
+        let isLooping = false;
+        let currentLoopCount = 0;
+        let loopCooldown = false;
+
+        audio.preservesPitch = true;
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                fileName.textContent = file.name;
+                audio.src = URL.createObjectURL(file);
+                resetLoop();
+                btnPlay.textContent = "تشغيل";
+            }
+        });
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (isNaN(audio.duration)) return;
+            const progress = (audio.currentTime / audio.duration) * 100;
+            progressBar.style.width = progress + '%';
+            timeDisplay.textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
+            
+            checkLoop();
+        });
+
+        function checkLoop() {
+            if (!isLooping || pointA === null || pointB === null || loopCooldown) return;
+
+            if (audio.currentTime >= pointB) {
+                const targetRepeats = parseInt(repeatCountInput.value);
+                
+                if (targetRepeats > 0 && currentLoopCount >= targetRepeats) {
+                    isLooping = false;
+                    loopStatus.textContent = "انتهى";
+                    return;
+                }
+
+                loopCooldown = true;
+                audio.currentTime = pointA;
+                currentLoopCount++;
+                updateLoopStatus();
+
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        loopCooldown = false;
+                    }, 400);
+                });
+            }
+        }
+
+        function updateLoopStatus() {
+            const target = parseInt(repeatCountInput.value);
+            if (target === 0) {
+                loopStatus.textContent = `التكرار الحالي: ${currentLoopCount} / ∞`;
+            } else {
+                loopStatus.textContent = `التكرار الحالي: ${currentLoopCount} / ${target}`;
+            }
+        }
+
+        btnPlay.addEventListener('click', () => {
+            if (audio.paused) {
+                if (loopStatus.textContent === "انتهى") {
+                    currentLoopCount = 0;
+                    if (pointA !== null && pointB !== null) isLooping = true;
+                    updateLoopStatus();
+                }
+                audio.play();
+                btnPlay.textContent = "إيقاف مؤقت";
+            } else {
+                audio.pause();
+                btnPlay.textContent = "تشغيل";
+            }
+        });
+
+        btnStart.addEventListener('click', () => {
+            audio.currentTime = 0;
+        });
+
+        progressContainer.addEventListener('click', (e) => {
+            if (isNaN(audio.duration)) return;
+            const rect = progressContainer.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const width = rect.width;
+            const percentage = x / width;
+            audio.currentTime = percentage * audio.duration;
+        });
+
+        btnA.addEventListener('click', () => {
+            pointA = audio.currentTime;
+            markerA.style.left = (pointA / audio.duration * 100) + '%';
+            markerA.style.display = 'block';
+            btnA.textContent = `A: ${formatTime(pointA)}`;
+            isLooping = false;
+            pointB = null;
+            markerB.style.display = 'none';
+            btnB.textContent = 'تحديد B';
+            currentLoopCount = 0;
+            loopStatus.textContent = "التكرار الحالي: -";
+        });
+
+        btnB.addEventListener('click', () => {
+            if (pointA === null) return;
+            if (audio.currentTime > pointA + 0.3) {
+                pointB = audio.currentTime;
+                markerB.style.left = (pointB / audio.duration * 100) + '%';
+                markerB.style.display = 'block';
+                btnB.textContent = `B: ${formatTime(pointB)}`;
+                
+                currentLoopCount = 0;
+                isLooping = true;
+                updateLoopStatus();
+                audio.currentTime = pointA;
+            }
+        });
+
+        btnClear.addEventListener('click', () => {
+            resetLoop();
+        });
+
+        function resetLoop() {
+            pointA = null;
+            pointB = null;
+            isLooping = false;
+            currentLoopCount = 0;
+            markerA.style.display = 'none';
+            markerB.style.display = 'none';
+            btnA.textContent = 'تحديد A';
+            btnB.textContent = 'تحديد B';
+            loopStatus.textContent = "التكرار الحالي: -";
+        }
+
+        speedRange.addEventListener('input', () => {
+            const val = parseFloat(speedRange.value);
+            audio.playbackRate = val;
+            speedValue.textContent = `السرعة: ${val.toFixed(2)}x`;
+        });
+
+        btnResetSpeed.addEventListener('click', () => {
+            audio.playbackRate = 1.0;
+            speedRange.value = 1.0;
+            speedValue.textContent = "السرعة: 1.00x";
+        });
+    </script>
+</body>
+</html>
