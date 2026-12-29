@@ -1,0 +1,9 @@
+node_modules/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/captur-cordova-android-helper.gradle
+ios/App/App/public/
+ios/App/Pods/
+capacitor.config.json
+package-lock.json
